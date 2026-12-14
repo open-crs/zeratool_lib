@@ -112,7 +112,18 @@ def checkLeak(binary_name, properties, leak_format) -> bytes:
                 b"".join([y[x : x + 2] for x in range(0, len(y), 2)][::-1])
                 for y in data_leaks
             ]
-            data_leaks = [binascii.unhexlify(x) for x in data_leaks]
+
+            try:
+                data_leaks = [binascii.unhexlify(x) for x in data_leaks]
+            except binascii.Error:
+                print("[~] Odd length string detected... Skipping")
+                temp_data = []
+                for x in data_leaks:
+                    try:
+                        temp_data.append(binascii.unhexlify(x))
+                    except binascii.Error:
+                        print("[+] Bad chunk {}".format(x))
+                data_leaks = temp_data
 
             full_string += b"".join(data_leaks)
 
