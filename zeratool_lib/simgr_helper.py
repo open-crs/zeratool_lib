@@ -961,7 +961,11 @@ def point_to_ropchain_filter(simgr):
         elif state.globals["needs_leak"]:
             properties["vulnerable_function"] = get_vulnerable_function(state)
             state.globals["vulnerable_function"] = properties["vulnerable_function"]
-            rop, rop_chain = get_leak_rop_chain(properties)
+            try:
+                rop, rop_chain = get_leak_rop_chain(properties)
+            except RuntimeError as e:
+                log.info("[-] Cannot build leak chain: {}".format(e))
+                continue
         else:
             dlresolve, rop, rop_chain = get_rop_chain(properties, state=state)
 
