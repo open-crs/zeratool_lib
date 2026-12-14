@@ -18,6 +18,9 @@ def checkLeak(binary_name, properties, leak_format) -> bytes:
 
     format_count = base_input_string.count(b"_%" + format_specifier)
 
+    hex_digits = string.hexdigits.encode()
+    printable_bytes = frozenset(string.printable.encode())
+
     for i in range(int(run_count / format_count) + 1):
         input_string = base_input_string
 
@@ -105,7 +108,7 @@ def checkLeak(binary_name, properties, leak_format) -> bytes:
             # 4. hex to ascii converstion
             data_leaks = results.split(b"_")
             data_leaks = [
-                x[0:8] if all([y in string.hexdigits.encode() for y in x]) else b""
+                x[0:8] if all(y in hex_digits for y in x) else b""
                 for x in data_leaks
             ]
             data_leaks = [
@@ -128,9 +131,7 @@ def checkLeak(binary_name, properties, leak_format) -> bytes:
             full_string += b"".join(data_leaks)
 
             # Only return printable ASCII
-            full_string = b"".join(
-                [bytes([x]) if x in string.printable.encode() else b"" for x in full_string]
-            )
+            full_string = bytes(x for x in full_string if x in printable_bytes)
 
         # Dumb check for finding flag
         if re.match(leak_format, full_string):
