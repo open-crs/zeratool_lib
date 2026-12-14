@@ -61,7 +61,7 @@ def exploit(
     format_only: bool = False,
     overflow_only: bool = False,
     win_funcs: list = None,
-    leak_format: bytes = "",
+    leak_format: bytes = b"",
     skip_check: bool = False,
     force_shellcode: bool = False,
     force_dlresolve: bool = False,
